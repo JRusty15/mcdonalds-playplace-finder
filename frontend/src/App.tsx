@@ -53,9 +53,9 @@ interface Location {
 export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(window.innerWidth > 768);
   const [searchTab, setSearchTab] = useState<'near' | 'route'>('near');
-  const [nearQuery, setNearQuery] = useState('');
-  const [routeStart, setRouteStart] = useState('');
-  const [routeEnd, setRouteEnd] = useState('');
+  const [nearQuery, setNearQuery] = useState(localStorage.getItem('mcd_playplace_last_query') || '');
+  const [routeStart, setRouteStart] = useState(localStorage.getItem('mcd_playplace_route_start') || '');
+  const [routeEnd, setRouteEnd] = useState(localStorage.getItem('mcd_playplace_route_end') || '');
   const [routeRadius, setRouteRadius] = useState('5');
   
   const [locations, setLocations] = useState<Location[]>([]);
@@ -78,13 +78,47 @@ export default function App() {
   const markersGroupRef = useRef<L.FeatureGroup | null>(null);
   const routeLineRef = useRef<L.Polyline | null>(null);
 
-
+  // Auto-fetch locations for last known location on mount
+  useEffect(() => {
+    const lastLat = localStorage.getItem('mcd_playplace_last_lat');
+    const lastLng = localStorage.getItem('mcd_playplace_last_lng');
+    if (lastLat && lastLng) {
+      const lat = parseFloat(lastLat);
+      const lng = parseFloat(lastLng);
+      setLoading(true);
+      fetch(`/api/locations?lat=${lat}&lng=${lng}&radius=25`)
+        .then(response => {
+          if (response.ok) return response.json();
+          throw new Error("Local cache load failed");
+        })
+        .then(data => {
+          setLocations(data);
+        })
+        .catch(err => {
+          console.error("Initial search load failed:", err);
+        })
+        .finally(() => {
+          setLoading(false);
+        });
+    }
+  }, []);
 
   // Initialize Leaflet Map
   useEffect(() => {
     if (mapContainerRef.current && !mapRef.current) {
-      // Default center is Seattle, WA; disable default zoom controls
-      const map = L.map(mapContainerRef.current, { zoomControl: false }).setView([47.6062, -122.3321], 11);
+      // Default center is Seattle, WA or reads last panned center/search
+      const lastLat = localStorage.getItem('mcd_playplace_last_lat');
+      const lastLng = localStorage.getItem('mcd_playplace_last_lng');
+      const lastZoom = localStorage.getItem('mcd_playplace_last_zoom');
+      
+      const defaultCenter: L.LatLngTuple = lastLat && lastLng 
+        ? [parseFloat(lastLat), parseFloat(lastLng)] 
+        : [47.6062, -122.3321];
+        
+      const defaultZoom = lastZoom ? parseInt(lastZoom) : 11;
+
+      // Disable default zoom controls
+      const map = L.map(mapContainerRef.current, { zoomControl: false }).setView(defaultCenter, defaultZoom);
       
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
@@ -98,6 +132,14 @@ export default function App() {
         if (window.innerWidth <= 768) {
           setSidebarOpen(false);
         }
+      });
+
+      // Save map state in localStorage on pan or zoom movements
+      map.on('moveend', () => {
+        const center = map.getCenter();
+        localStorage.setItem('mcd_playplace_last_lat', center.lat.toString());
+        localStorage.setItem('mcd_playplace_last_lng', center.lng.toString());
+        localStorage.setItem('mcd_playplace_last_zoom', map.getZoom().toString());
       });
       
       mapRef.current = map;
