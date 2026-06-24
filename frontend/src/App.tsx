@@ -14,7 +14,10 @@ import {
   Phone, 
   ShieldAlert, 
   ShieldCheck, 
-  Info 
+  Info,
+  ChevronLeft,
+  ChevronRight,
+  Menu
 } from 'lucide-react';
 import './App.css';
 
@@ -75,12 +78,7 @@ export default function App() {
   const markersGroupRef = useRef<L.FeatureGroup | null>(null);
   const routeLineRef = useRef<L.Polyline | null>(null);
 
-  // Close sidebar on mobile when search completes or point is clicked
-  const maybeCloseSidebarOnMobile = () => {
-    if (window.innerWidth <= 768) {
-      setSidebarOpen(false);
-    }
-  };
+
 
   // Initialize Leaflet Map
   useEffect(() => {
@@ -243,7 +241,6 @@ export default function App() {
       if (response.ok) {
         const data = await response.json();
         setLocations(data);
-        maybeCloseSidebarOnMobile();
         if (data.length === 0) {
           setError("No McDonald's found in this radius. Try increasing the search radius or searching another city.");
         }
@@ -282,7 +279,6 @@ export default function App() {
           const data = await response.json();
           setLocations(data);
           setNearQuery("Your Current Location");
-          maybeCloseSidebarOnMobile();
           if (data.length === 0) {
             setError("No McDonald's found within 25 miles of your position.");
           }
@@ -451,7 +447,6 @@ export default function App() {
 
   const handleCardClick = (loc: Location) => {
     setSelectedLocation(loc);
-    maybeCloseSidebarOnMobile();
     if (mapRef.current) {
       mapRef.current.setView([loc.latitude, loc.longitude], 15);
     }
@@ -626,15 +621,28 @@ export default function App() {
         </div>
       </div>
 
+      {/* Desktop Sidebar Toggle Tab splitter */}
+      <button 
+        className="sidebar-toggle-tab"
+        style={{ left: sidebarOpen ? '420px' : '0' }}
+        onClick={() => setSidebarOpen(!sidebarOpen)}
+        title={sidebarOpen ? "Collapse Panel" : "Expand Panel"}
+      >
+        {sidebarOpen ? <ChevronLeft size={16} /> : <ChevronRight size={16} />}
+      </button>
+
+      {/* Mobile Menu Floating Pill Button */}
+      {!sidebarOpen && (
+        <button 
+          className="mobile-menu-btn"
+          onClick={() => setSidebarOpen(true)}
+        >
+          <Menu size={18} /> Show List & Search
+        </button>
+      )}
+
       {/* Map area (right) */}
       <div className="map-container-wrapper">
-        <button 
-          className="sidebar-toggle-btn"
-          onClick={() => setSidebarOpen(!sidebarOpen)}
-          title={sidebarOpen ? "Hide Search" : "Show Search"}
-        >
-          {sidebarOpen ? <X size={20} /> : <Search size={20} />}
-        </button>
         <div ref={mapContainerRef} className="map"></div>
 
         {/* Selected Location Details Panel overlay */}
