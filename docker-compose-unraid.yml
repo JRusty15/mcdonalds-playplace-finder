@@ -1,0 +1,19 @@
+services:
+  playplace-finder:
+    # Option A: Build directly on Unraid (if copying source files over)
+    build:
+      context: .
+      dockerfile: Dockerfile
+    
+    # Option B: Pull a pre-built image (if you push to your GitHub Container Registry / Docker Hub)
+    # image: ghcr.io/jrusty15/mcdonalds-playplace-finder:latest
+    
+    container_name: mcdonalds-playplace-finder
+    ports:
+      - "8010:8000" # Map to 8010 to prevent port collisions on Unraid (change if needed)
+    environment:
+      - RUNNING_IN_DOCKER=true
+    volumes:
+      # Maps your database persistence cleanly to Unraid Appdata
+      - /mnt/user/appdata/mcdonalds-playplace-finder:/app/data
+    restart: unless-stopped
