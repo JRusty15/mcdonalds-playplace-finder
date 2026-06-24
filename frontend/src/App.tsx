@@ -48,6 +48,7 @@ interface Location {
 }
 
 export default function App() {
+  const [sidebarOpen, setSidebarOpen] = useState(window.innerWidth > 768);
   const [searchTab, setSearchTab] = useState<'near' | 'route'>('near');
   const [nearQuery, setNearQuery] = useState('');
   const [routeStart, setRouteStart] = useState('');
@@ -74,15 +75,32 @@ export default function App() {
   const markersGroupRef = useRef<L.FeatureGroup | null>(null);
   const routeLineRef = useRef<L.Polyline | null>(null);
 
+  // Close sidebar on mobile when search completes or point is clicked
+  const maybeCloseSidebarOnMobile = () => {
+    if (window.innerWidth <= 768) {
+      setSidebarOpen(false);
+    }
+  };
+
   // Initialize Leaflet Map
   useEffect(() => {
     if (mapContainerRef.current && !mapRef.current) {
-      // Default center is Seattle, WA
-      const map = L.map(mapContainerRef.current).setView([47.6062, -122.3321], 11);
+      // Default center is Seattle, WA; disable default zoom controls
+      const map = L.map(mapContainerRef.current, { zoomControl: false }).setView([47.6062, -122.3321], 11);
       
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
       }).addTo(map);
+      
+      // Move zoom controls to top-right
+      L.control.zoom({ position: 'topright' }).addTo(map);
+      
+      // Collapse sidebar on mobile when clicking on the map
+      map.on('click', () => {
+        if (window.innerWidth <= 768) {
+          setSidebarOpen(false);
+        }
+      });
       
       mapRef.current = map;
       markersGroupRef.current = L.featureGroup().addTo(map);
@@ -225,6 +243,7 @@ export default function App() {
       if (response.ok) {
         const data = await response.json();
         setLocations(data);
+        maybeCloseSidebarOnMobile();
         if (data.length === 0) {
           setError("No McDonald's found in this radius. Try increasing the search radius or searching another city.");
         }
@@ -263,6 +282,7 @@ export default function App() {
           const data = await response.json();
           setLocations(data);
           setNearQuery("Your Current Location");
+          maybeCloseSidebarOnMobile();
           if (data.length === 0) {
             setError("No McDonald's found within 25 miles of your position.");
           }
@@ -431,6 +451,7 @@ export default function App() {
 
   const handleCardClick = (loc: Location) => {
     setSelectedLocation(loc);
+    maybeCloseSidebarOnMobile();
     if (mapRef.current) {
       mapRef.current.setView([loc.latitude, loc.longitude], 15);
     }
@@ -439,7 +460,7 @@ export default function App() {
   return (
     <div className="app-container">
       {/* Sidebar (left) */}
-      <div className="sidebar">
+      <div className={`sidebar ${sidebarOpen ? 'open' : 'collapsed'}`}>
         <div className="header">
           <h1>🍟 Playplace Finder 🍔</h1>
           <p>Find McDonald's with active kid playgrounds</p>
@@ -607,6 +628,13 @@ export default function App() {
 
       {/* Map area (right) */}
       <div className="map-container-wrapper">
+        <button 
+          className="sidebar-toggle-btn"
+          onClick={() => setSidebarOpen(!sidebarOpen)}
+          title={sidebarOpen ? "Hide Search" : "Show Search"}
+        >
+          {sidebarOpen ? <X size={20} /> : <Search size={20} />}
+        </button>
         <div ref={mapContainerRef} className="map"></div>
 
         {/* Selected Location Details Panel overlay */}

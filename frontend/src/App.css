@@ -33,6 +33,17 @@
   flex-direction: column;
   box-shadow: 2px 0 10px rgba(0,0,0,0.03);
   z-index: 10;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow-x: hidden;
+}
+
+.sidebar.collapsed {
+  width: 0;
+  min-width: 0;
+  border-right: none;
+  box-shadow: none;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .header {
@@ -681,4 +692,90 @@
 
 .form-actions .btn-submit:hover {
   background-color: #b51f15;
+}
+
+/* Floating Sidebar Toggle Button */
+.sidebar-toggle-btn {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: white;
+  border: 1.5px solid var(--border-color);
+  box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 1000;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  color: var(--mcd-red);
+}
+
+.sidebar-toggle-btn:hover {
+  background-color: #faf9f6;
+  transform: scale(1.05);
+}
+
+/* Mobile Responsiveness Media Queries */
+@media (max-width: 768px) {
+  .app-container {
+    flex-direction: column;
+    position: relative;
+  }
+
+  .sidebar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 85%;
+    max-width: 340px;
+    height: 100%;
+    z-index: 1001;
+    box-shadow: 6px 0 24px rgba(0,0,0,0.18);
+  }
+
+  .sidebar.collapsed {
+    transform: translateX(-100%);
+    width: 85%;
+    max-width: 340px;
+    opacity: 1; /* keep visible during slide */
+    pointer-events: none;
+    box-shadow: none;
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+
+  .map-container-wrapper {
+    width: 100vw;
+    height: 100vh;
+  }
+
+  .detail-panel {
+    width: 100%;
+    max-width: 100%;
+    height: 70%;
+    top: auto;
+    bottom: 0;
+    border-left: none;
+    border-top: 1.5px solid var(--border-color);
+    box-shadow: 0 -6px 24px rgba(0,0,0,0.15);
+    border-radius: 18px 16px 0 0;
+    animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  .sidebar-toggle-btn {
+    top: 12px;
+    left: 12px;
+  }
 }
