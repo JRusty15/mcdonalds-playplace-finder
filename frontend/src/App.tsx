@@ -217,6 +217,10 @@ export default function App() {
 
       marker.on('click', () => {
         setSelectedLocation(loc);
+        if (mapRef.current) {
+          const centerLat = window.innerWidth <= 768 ? loc.latitude - 0.003 : loc.latitude;
+          mapRef.current.setView([centerLat, loc.longitude], 15);
+        }
       });
 
       markersGroupRef.current?.addLayer(marker);
@@ -493,7 +497,8 @@ export default function App() {
       setSidebarOpen(false);
     }
     if (mapRef.current) {
-      mapRef.current.setView([loc.latitude, loc.longitude], 15);
+      const centerLat = window.innerWidth <= 768 ? loc.latitude - 0.003 : loc.latitude;
+      mapRef.current.setView([centerLat, loc.longitude], 15);
     }
   };
 
