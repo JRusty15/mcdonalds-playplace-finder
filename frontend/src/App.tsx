@@ -489,6 +489,9 @@ export default function App() {
 
   const handleCardClick = (loc: Location) => {
     setSelectedLocation(loc);
+    if (window.innerWidth <= 768) {
+      setSidebarOpen(false);
+    }
     if (mapRef.current) {
       mapRef.current.setView([loc.latitude, loc.longitude], 15);
     }
@@ -501,6 +504,13 @@ export default function App() {
         <div className="header">
           <h1>🍟 Playplace Finder 🍔</h1>
           <p>Find McDonald's with active kid playgrounds</p>
+          <button 
+            className="mobile-sidebar-close-btn"
+            onClick={() => setSidebarOpen(false)}
+            title="Close List"
+          >
+            <X size={20} />
+          </button>
         </div>
 
         {/* Tab Selection */}

@@ -47,10 +47,15 @@
 }
 
 .header {
+  position: relative;
   padding: 24px 20px;
   border-bottom: 1px solid var(--border-color);
   background: linear-gradient(135deg, var(--mcd-red) 0%, #a81c12 100%);
   color: white;
+}
+
+.mobile-sidebar-close-btn {
+  display: none; /* Hidden on desktop */
 }
 
 .header h1 {
@@ -811,5 +816,26 @@
   @keyframes slideUp {
     from { transform: translateY(100%); }
     to { transform: translateY(0); }
+  }
+
+  .mobile-sidebar-close-btn {
+    display: flex !important;
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: rgba(255, 255, 255, 0.15);
+    border: none;
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+  
+  .mobile-sidebar-close-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
   }
 }
