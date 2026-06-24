@@ -1,12 +1,12 @@
 services:
   playplace-finder:
-    # Option A: Build directly on Unraid (if copying source files over)
-    build:
-      context: .
-      dockerfile: Dockerfile
+    # Option A: Pull a pre-built image (Now active by default!)
+    image: ghcr.io/jrusty15/mcdonalds-playplace-finder:latest
     
-    # Option B: Pull a pre-built image (if you push to your GitHub Container Registry / Docker Hub)
-    # image: ghcr.io/jrusty15/mcdonalds-playplace-finder:latest
+    # Option B: Build directly on Unraid (if copying source files over instead)
+    # build:
+    #   context: .
+    #   dockerfile: Dockerfile
     
     container_name: mcdonalds-playplace-finder
     ports:
